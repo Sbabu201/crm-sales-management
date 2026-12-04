@@ -48,7 +48,9 @@ const openApiSpec = {
       'RESTful backend API for managing the complete CRM sales lifecycle: Lead Generation, Assignment, Qualification, Transactional Conversion (Lead -> Customer -> Deal), Pipeline & Deal Rules, Sales Activities, Audit Timeline, and Sales Analytics.',
   },
   servers: [
-    { url: '/api/v1', description: 'API v1 Base Path' },
+    { url: '/api/v1', description: 'Current Host (API v1 Base Path)' },
+    { url: 'https://crm-sales-management-e2u2.onrender.com/api/v1', description: 'Production Deployment (Render)' },
+    { url: 'http://localhost:5001/api/v1', description: 'Local Development' },
   ],
   tags: [
     { name: 'Auth', description: 'Registration, login, token rotation, logout, and profile management' },

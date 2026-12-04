@@ -2,11 +2,14 @@
   "info": {
     "_postman_id": "a7c24e31-3b7e-4b3b-b4f2-1d8293b09c10",
     "name": "CRM Sales Management System API",
-    "description": "Complete Postman Collection for the CRM Sales Management System REST Backend.",
+    "description": "Complete Postman Collection for the CRM Sales Management System REST Backend. Default baseUrl targets the live Render deployment (https://crm-sales-management-e2u2.onrender.com/api/v1); switch baseUrl to http://localhost:5001/api/v1 for local testing.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "rootUrl", "value": "https://crm-sales-management-e2u2.onrender.com" },
+    { "key": "baseUrl", "value": "https://crm-sales-management-e2u2.onrender.com/api/v1" },
+    { "key": "localRootUrl", "value": "http://localhost:5001" },
+    { "key": "localBaseUrl", "value": "http://localhost:5001/api/v1" },
     { "key": "accessToken", "value": "" },
     { "key": "refreshToken", "value": "" },
     { "key": "userId", "value": "" },
@@ -20,6 +23,23 @@
     "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
   },
   "item": [
+    {
+      "name": "0. System & Docs",
+      "item": [
+        {
+          "name": "API Root Overview",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{rootUrl}}/" }
+        },
+        {
+          "name": "Health Check",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{rootUrl}}/health" }
+        },
+        {
+          "name": "OpenAPI Spec JSON",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{rootUrl}}/api-docs.json" }
+        }
+      ]
+    },
     {
       "name": "1. Auth",
       "item": [

@@ -15,7 +15,8 @@
     "pm2:logs": "pm2 logs crm-sales-api",
     "pm2:status": "pm2 status",
     "test": "NODE_ENV=test jest --runInBand --forceExit --watchman=false",
-    "test:coverage": "NODE_ENV=test jest --runInBand --forceExit --watchman=false --coverage"
+    "test:coverage": "NODE_ENV=test jest --runInBand --forceExit --watchman=false --coverage",
+    "test:live": "jest --config jest.live.config.js --runInBand --watchman=false"
   },
   "keywords": [
     "crm",

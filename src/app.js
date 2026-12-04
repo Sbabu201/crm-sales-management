@@ -50,6 +50,23 @@ if (env.nodeEnv !== 'test') {
   app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 }
 
+// Root API overview endpoint
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'CRM Sales Management System API',
+    data: {
+      status: 'ok',
+      version: '1.0.0',
+      environment: env.nodeEnv,
+      health: '/health',
+      docs: '/api-docs',
+      openApiSpec: '/api-docs.json',
+      apiBase: env.apiPrefix,
+    },
+  });
+});
+
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.status(200).json({

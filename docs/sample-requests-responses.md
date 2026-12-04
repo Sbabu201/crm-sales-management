@@ -1,6 +1,9 @@
 # Sample API Requests & Responses
 
-Base URL: `http://localhost:5000/api/v1`
+- **Production Base URL (Render):** `https://crm-sales-management-e2u2.onrender.com/api/v1`
+- **Local Base URL:** `http://localhost:5001/api/v1` (or `http://localhost:5000/api/v1`)
+- **Swagger UI:** `https://crm-sales-management-e2u2.onrender.com/api-docs`
+- **Health Check:** `https://crm-sales-management-e2u2.onrender.com/health`
 
 ---
 

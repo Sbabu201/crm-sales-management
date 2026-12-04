@@ -2,6 +2,16 @@
 
 A production-grade RESTful backend for managing the complete B2B/B2C sales lifecycle: **Lead Generation → Lead Qualification & Assignment → Transactional Lead Conversion (`Lead → Customer → Deal`) → Deal Pipeline & Stage Governance → Sales Activities & Follow-ups → Audit Timeline → Sales Analytics**.
 
+## Live Deployment
+
+- **Deployed Base URL:** https://crm-sales-management-e2u2.onrender.com
+- **API v1 Base URL:** https://crm-sales-management-e2u2.onrender.com/api/v1
+- **Health Check:** https://crm-sales-management-e2u2.onrender.com/health
+- **Interactive Swagger UI:** https://crm-sales-management-e2u2.onrender.com/api-docs
+- **Raw OpenAPI 3.0 Spec:** https://crm-sales-management-e2u2.onrender.com/api-docs.json
+
+> **Note (Render Free Tier):** The deployed instance automatically spins down after 15 minutes of inactivity and wakes up on the first incoming request (~50 seconds cold start). Data is persisted in MongoDB Atlas.
+
 ---
 
 ## Table of Contents
@@ -63,13 +73,16 @@ crm-sales-management/
 │   ├── seed/            # Idempotent database seed script
 │   ├── app.js           # Express application wiring
 │   └── server.js        # Server bootstrap & graceful shutdown
-├── tests/               # End-to-end integration tests with MongoMemoryReplSet
+├── tests/               # E2E integration tests (MongoMemoryReplSet) & live deployment smoke tests
+│   └── live/            # Deployed/remote URL verification suite (deployed.live.spec.js)
 ├── docs/
 │   ├── openapi.json
 │   ├── postman_collection.json
 │   ├── database-design.md
 │   └── sample-requests-responses.md
 ├── ecosystem.config.js
+├── jest.config.js
+├── jest.live.config.js
 ├── .env.example
 └── package.json
 ```
@@ -182,7 +195,9 @@ pm2 save
 pm2 startup
 ```
 
-Health check: `GET http://localhost:5000/health`
+Health checks:
+- Local: `GET http://localhost:5001/health` (or `http://localhost:5000/health` depending on `PORT` in `.env`)
+- Production (Render): `GET https://crm-sales-management-e2u2.onrender.com/health`
 
 ### Seeded Demo Accounts
 - **Admin**: `admin@crm.local` / `Admin@123456`
@@ -226,9 +241,13 @@ Health check: `GET http://localhost:5000/health`
 
 ## API Documentation
 
-- **Interactive Swagger UI**: `GET http://localhost:5000/api-docs`
-- **Raw OpenAPI 3.0 JSON**: `GET http://localhost:5000/api-docs.json` and [docs/openapi.json](docs/openapi.json)
-- **Postman Collection v2.1**: [docs/postman_collection.json](docs/postman_collection.json)
+- **Interactive Swagger UI**:
+  - Live (Render): https://crm-sales-management-e2u2.onrender.com/api-docs
+  - Local: `http://localhost:5001/api-docs` (or `http://localhost:5000/api-docs` depending on `PORT`)
+- **Raw OpenAPI 3.0 JSON**:
+  - Live (Render): https://crm-sales-management-e2u2.onrender.com/api-docs.json
+  - Local: `http://localhost:5001/api-docs.json` and [docs/openapi.json](docs/openapi.json)
+- **Postman Collection v2.1**: [docs/postman_collection.json](docs/postman_collection.json) (configured with `baseUrl` pointing to the Render deployment and `localBaseUrl` for local development)
 - **Database & ER Design**: [docs/database-design.md](docs/database-design.md)
 - **Sample Requests & Responses**: [docs/sample-requests-responses.md](docs/sample-requests-responses.md)
 
@@ -302,7 +321,8 @@ Detailed ER diagrams, collection schemas, and the complete index table are docum
 
 ## Testing
 
-The test suite uses **Jest**, **Supertest**, and **`mongodb-memory-server` (`MongoMemoryReplSet`)** so real MongoDB transactions, indexes, RBAC rules, validation, and analytics aggregations are exercised end-to-end without mocks.
+### 1. Local Integration Test Suite (`MongoMemoryReplSet`)
+The local test suite uses **Jest**, **Supertest**, and **`mongodb-memory-server` (`MongoMemoryReplSet`)** so real MongoDB transactions, indexes, RBAC rules, validation, and analytics aggregations are exercised end-to-end without mocks.
 
 ```bash
 # Run full integration test suite
@@ -312,6 +332,20 @@ npm test
 npm run test:coverage
 ```
 
+### 2. Live Deployment Verification Suite (`test:live`)
+[tests/live/deployed.live.spec.js](tests/live/deployed.live.spec.js) verifies the live deployed URLs (`/health`, `/api-docs/`, `/api-docs.json`, 404 handling, security headers, 401 RBAC guards across all protected routes, Zod validation, privilege-escalation rejection, and live MongoDB Atlas query connectivity) without mutating production data:
+
+```bash
+# Test the live Render deployment (default target)
+npm run test:live
+
+# Test against a custom URL (e.g., local or PM2 server)
+LIVE_BASE_URL=http://localhost:5001 npm run test:live
+
+# Optional: also run authenticated read-only E2E checks & logout verification
+LIVE_TEST_EMAIL=admin@crm.local LIVE_TEST_PASSWORD=Admin@123456 npm run test:live
+```
+
 ---
 
 ## Assumptions Made
@@ -319,4 +353,4 @@ npm run test:coverage
 1. **Team Hierarchy**: A Sales Manager's team consists of `Sales Executive` users whose `manager` field references that Sales Manager's `_id`. Admins configure this relationship when creating/updating users.
 2. **Replica Set Availability**: MongoDB runs as a replica set (via MongoDB Atlas, a self-hosted replica set, or `MongoMemoryReplSet` in tests) to support multi-document transactions during lead conversion.
 3. **Public Registration**: Self-registration (`POST /api/v1/auth/register`) creates `sales_executive` accounts only. Initial Admin accounts are provisioned via `npm run seed` (or direct DB provisioning), and Admins create Managers/Admins via `POST /api/v1/users`.
-4. **Deployment**: The backend is configured to run directly with Node.js and **PM2** ([ecosystem.config.js](ecosystem.config.js)) against Cloud MongoDB Atlas without Docker; no remote cloud deployment URL is included in this local repository submission.
+4. **Deployment**: Deployed live on Render at https://crm-sales-management-e2u2.onrender.com (backed by MongoDB Atlas), and also configured with [ecosystem.config.js](ecosystem.config.js) to run directly with Node.js and **PM2** on any Linux VPS without Docker.
