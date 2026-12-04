@@ -1,0 +1,55 @@
+{
+  "name": "crm-sales-management",
+  "version": "1.0.0",
+  "description": "Production-grade RESTful backend for a CRM Sales Management System with RBAC, lead conversion transactions, deal pipeline rules, activities, audit timeline, and analytics.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "start:prod": "NODE_ENV=production node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed": "node src/seed/seed.js",
+    "pm2:start": "pm2 start ecosystem.config.js",
+    "pm2:restart": "pm2 restart ecosystem.config.js --update-env",
+    "pm2:reload": "pm2 reload ecosystem.config.js --update-env",
+    "pm2:stop": "pm2 stop crm-sales-api",
+    "pm2:logs": "pm2 logs crm-sales-api",
+    "pm2:status": "pm2 status",
+    "test": "NODE_ENV=test jest --runInBand --forceExit --watchman=false",
+    "test:coverage": "NODE_ENV=test jest --runInBand --forceExit --watchman=false --coverage"
+  },
+  "keywords": [
+    "crm",
+    "sales",
+    "nodejs",
+    "express",
+    "mongodb",
+    "mongoose",
+    "rbac",
+    "rest-api"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "hpp": "^0.2.3",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "morgan": "^1.10.0",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0"
+  }
+}

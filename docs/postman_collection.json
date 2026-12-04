@@ -1,0 +1,427 @@
+{
+  "info": {
+    "_postman_id": "a7c24e31-3b7e-4b3b-b4f2-1d8293b09c10",
+    "name": "CRM Sales Management System API",
+    "description": "Complete Postman Collection for the CRM Sales Management System REST Backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "leadId", "value": "" },
+    { "key": "customerId", "value": "" },
+    { "key": "dealId", "value": "" },
+    { "key": "activityId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register Sales Executive",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Rivera\",\n  \"email\": \"alex.rivera@acme.com\",\n  \"phone\": \"+14155550199\",\n  \"password\": \"SecurePass123\",\n  \"team\": \"Enterprise\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Saves Tokens)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data) {",
+                  "  pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', json.data.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@crm.local\",\n  \"password\": \"Admin@123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/refresh-token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"phone\": \"+14155550888\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Admin@123456\",\n  \"newPassword\": \"NewAdmin@123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/logout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users (Admin)",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sam Carter\",\n  \"email\": \"sam.carter@crm.local\",\n  \"phone\": \"+14155550333\",\n  \"password\": \"Password@123\",\n  \"role\": \"sales_executive\",\n  \"team\": \"Enterprise\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Users",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users?page=1&limit=10&role=sales_executive&isActive=true" }
+        },
+        {
+          "name": "List Team Executives",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/team" }
+        },
+        {
+          "name": "Get User By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/{{userId}}" }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"team\": \"Enterprise West\"\n}" }
+          }
+        },
+        {
+          "name": "Activate/Deactivate User",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/{{userId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"isActive\": false\n}" }
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/users/{{userId}}" }
+        }
+      ]
+    },
+    {
+      "name": "3. Leads",
+      "item": [
+        {
+          "name": "Create Lead",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jordan Lee\",\n  \"email\": \"jordan@northstar.io\",\n  \"phone\": \"+14155550144\",\n  \"company\": \"Northstar Systems\",\n  \"source\": \"Website\",\n  \"priority\": \"High\",\n  \"description\": \"Interested in annual license\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Leads",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leads?page=1&limit=10&sortBy=createdAt&sortOrder=desc" }
+        },
+        {
+          "name": "Get Lead By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leads/{{leadId}}" }
+        },
+        {
+          "name": "Update Lead",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads/{{leadId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"priority\": \"High\"\n}" }
+          }
+        },
+        {
+          "name": "Update Lead Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads/{{leadId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Qualified\"\n}" }
+          }
+        },
+        {
+          "name": "Assign Lead",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads/{{leadId}}/assign",
+            "body": { "mode": "raw", "raw": "{\n  \"assignedTo\": \"{{userId}}\"\n}" }
+          }
+        },
+        {
+          "name": "Convert Qualified Lead",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads/{{leadId}}/convert",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealName\": \"Northstar Enterprise Rollout\",\n  \"dealValue\": 75000,\n  \"expectedClosingDate\": \"2027-02-15T00:00:00.000Z\",\n  \"address\": {\n    \"city\": \"Seattle\",\n    \"state\": \"WA\",\n    \"country\": \"USA\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Lead Timeline",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leads/{{leadId}}/timeline" }
+        },
+        {
+          "name": "Delete Lead",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/leads/{{leadId}}" }
+        }
+      ]
+    },
+    {
+      "name": "4. Customers",
+      "item": [
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Global\",\n  \"email\": \"contact@acmeglobal.com\",\n  \"phone\": \"+14155550911\",\n  \"company\": \"Acme Global Inc\",\n  \"address\": {\n    \"street\": \"100 Market St\",\n    \"city\": \"San Francisco\",\n    \"state\": \"CA\",\n    \"country\": \"USA\",\n    \"postalCode\": \"94105\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "List Customers",
+          "request": { "method": "GET", "url": "{{baseUrl}}/customers?page=1&limit=10" }
+        },
+        {
+          "name": "Get Customer By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/customers/{{customerId}}" }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/customers/{{customerId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Active\",\n  \"notes\": \"VIP Enterprise Account\"\n}" }
+          }
+        },
+        {
+          "name": "Get Customer Timeline",
+          "request": { "method": "GET", "url": "{{baseUrl}}/customers/{{customerId}}/timeline" }
+        },
+        {
+          "name": "Delete Customer",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/customers/{{customerId}}" }
+        }
+      ]
+    },
+    {
+      "name": "5. Deals",
+      "item": [
+        {
+          "name": "Create Deal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/deals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealName\": \"Acme Q1 Expansion\",\n  \"customer\": \"{{customerId}}\",\n  \"dealValue\": 50000,\n  \"expectedClosingDate\": \"2027-03-01T00:00:00.000Z\",\n  \"stage\": \"Discovery\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Deals",
+          "request": { "method": "GET", "url": "{{baseUrl}}/deals?page=1&limit=10&minAmount=1000" }
+        },
+        {
+          "name": "Get Deal By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/deals/{{dealId}}" }
+        },
+        {
+          "name": "Update Deal",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/deals/{{dealId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"dealValue\": 65000,\n  \"probability\": 75\n}" }
+          }
+        },
+        {
+          "name": "Update Deal Stage",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/deals/{{dealId}}/stage",
+            "body": { "mode": "raw", "raw": "{\n  \"stage\": \"Won\",\n  \"wonNotes\": \"Signed contract received\"\n}" }
+          }
+        },
+        {
+          "name": "Assign Deal",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/deals/{{dealId}}/assign",
+            "body": { "mode": "raw", "raw": "{\n  \"assignedTo\": \"{{userId}}\"\n}" }
+          }
+        },
+        {
+          "name": "Get Deal Timeline",
+          "request": { "method": "GET", "url": "{{baseUrl}}/deals/{{dealId}}/timeline" }
+        },
+        {
+          "name": "Delete Deal",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/deals/{{dealId}}" }
+        }
+      ]
+    },
+    {
+      "name": "6. Activities",
+      "item": [
+        {
+          "name": "Create Activity",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/activities",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Follow-up\",\n  \"title\": \"Send final proposal PDF\",\n  \"description\": \"Include multi-year discount table\",\n  \"dueDate\": \"2027-01-15T10:00:00.000Z\",\n  \"relatedTo\": {\n    \"entityType\": \"Deal\",\n    \"entityId\": \"{{dealId}}\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "List Activities",
+          "request": { "method": "GET", "url": "{{baseUrl}}/activities?page=1&limit=10" }
+        },
+        {
+          "name": "Get Activity By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/activities/{{activityId}}" }
+        },
+        {
+          "name": "Update Activity",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/activities/{{activityId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Send updated proposal PDF\"\n}" }
+          }
+        },
+        {
+          "name": "Mark Activity Completed",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/activities/{{activityId}}/complete" }
+        },
+        {
+          "name": "Delete Activity",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/activities/{{activityId}}" }
+        }
+      ]
+    },
+    {
+      "name": "7. Analytics, Timeline & Config",
+      "item": [
+        {
+          "name": "Dashboard KPIs",
+          "request": { "method": "GET", "url": "{{baseUrl}}/analytics/dashboard" }
+        },
+        {
+          "name": "Sales Pipeline",
+          "request": { "method": "GET", "url": "{{baseUrl}}/analytics/pipeline" }
+        },
+        {
+          "name": "Team Performance (Admin / Manager)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/analytics/team-performance" }
+        },
+        {
+          "name": "Audit Timeline Feed",
+          "request": { "method": "GET", "url": "{{baseUrl}}/timeline?page=1&limit=20" }
+        },
+        {
+          "name": "Get CRM Config",
+          "request": { "method": "GET", "url": "{{baseUrl}}/config" }
+        },
+        {
+          "name": "Update CRM Config (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/config",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"defaultLeadPriority\": \"High\",\n  \"defaultCurrency\": \"USD\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
